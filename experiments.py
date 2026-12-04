@@ -90,8 +90,8 @@ def warmup():
         uc = np.array([[r[2] for r in run_] for run_ in tr])
         res = {}
         for col, (data, key, label) in enumerate(
-                [(tm, 'tmean', 'Mean time in harbour, days'),
-                 (uc, 'u_crane', 'Crane utilization')]):
+                [(tm, 'tmean', 'Середній час перебування, діб'),
+                 (uc, 'u_crane', 'Завантаження кранів')]):
             avg = np.nanmean(data, axis=0)
             ref = float(avg[-1])
             dev = np.abs(avg - ref) / ref
@@ -103,20 +103,20 @@ def warmup():
             ax = axes[row, col]
             for k in range(5):
                 ax.plot(t, data[k], lw=0.8, alpha=0.6, color='0.55',
-                        label='Trial runs (5 of 50)' if k == 0 else None)
-            ax.plot(t, avg, lw=2, color='C0', label=f'Average of {n_trial} runs')
+                        label='Пробні прогони (5 з 50)' if k == 0 else None)
+            ax.plot(t, avg, lw=2, color='C0', label=f'Середнє за {n_trial} прогонів')
             ax.axhline(ref, color='C3', ls='--', lw=1.2,
-                       label=f'Steady value {ref:.3f}')
+                       label=f'Стале значення {ref:.3f}')
             ax.axhspan(ref * (1 - BAND), ref * (1 + BAND), color='C3', alpha=0.12,
-                       label=f'±{BAND:.0%} band')
-            ax.axvline(T_WARM, color='k', ls=':', lw=1.2, label=f'Discarded {T_WARM:.0f} days')
+                       label=f'Межі ±{BAND:.0%}')
+            ax.axvline(T_WARM, color='k', ls=':', lw=1.2, label=f'Відкинуто {T_WARM:.0f} діб')
             ax.set_xscale('log')
             ax.set_xlim(step, tend)
             lo, hi = np.nanpercentile(data[:5], [1, 99])
             ax.set_ylim(min(lo, ref * 0.8), max(hi, ref * 1.2))
-            ax.set_xlabel('Simulation time, days')
+            ax.set_xlabel('Модельний час, діб')
             ax.set_ylabel(label)
-            ax.set_title(f'Mean arrival interval {mean_arr} days')
+            ax.set_title(f'Середній інтервал надходження {mean_arr} доби')
             ax.grid(alpha=0.3)
             ax.legend(fontsize=7, loc='lower right')
         summary[str(mean_arr)] = res
@@ -215,12 +215,12 @@ def regress():
     xs = np.linspace(lam.min(), lam.max(), 200)
     fig, ax = plt.subplots(figsize=(8, 5))
     ax.errorbar(lam, [r['tmean'] for r in table], yerr=[r['tmean_h'] for r in table],
-                fmt='o', capsize=4, color='C0', label='Simulation (95 % CI)')
+                fmt='o', capsize=4, color='C0', label='Моделювання (95 % ДІ)')
     a0, a1 = reg['tmean']['b']
     ax.plot(xs, a0 + a1 / (1 - xs / 2), color='C3',
-            label=f'Regression: T = {a0:.3f} + {a1:.3f}/(1 − λ/2), R² = {reg["tmean"]["r2"]:.4f}')
-    ax.set_xlabel('Arrival rate λ, ships/day')
-    ax.set_ylabel('Mean time in harbour, days')
+            label=f'Регресія: T = {a0:.3f} + {a1:.3f}/(1 − λ/2), R² = {reg["tmean"]["r2"]:.4f}')
+    ax.set_xlabel('Інтенсивність надходження λ, кораблів/добу')
+    ax.set_ylabel('Середній час перебування, діб')
     ax.grid(alpha=0.3)
     ax.legend()
     fig.tight_layout()
@@ -228,18 +228,18 @@ def regress():
 
     fig, ax = plt.subplots(figsize=(8, 5))
     ax.errorbar(lam, [r['u_crane'] for r in table], yerr=[r['u_crane_h'] for r in table],
-                fmt='o', capsize=4, color='C0', label='Crane utilization (simulation)')
+                fmt='o', capsize=4, color='C0', label='Завантаження кранів (моделювання)')
     ax.errorbar(lam, [r['u_berth'] for r in table], yerr=[r['u_berth_h'] for r in table],
-                fmt='s', capsize=4, color='C2', label='Berth utilization (simulation)')
+                fmt='s', capsize=4, color='C2', label='Завантаження стоянок (моделювання)')
     b0, b1 = reg['u_crane']['b']
     ax.plot(xs, b0 + b1 * xs, color='C0', lw=1.2,
-            label=f'U_crane = {b0:.4f} + {b1:.4f}·λ, R² = {reg["u_crane"]["r2"]:.4f}')
+            label=f'Uкр = {b0:.4f} + {b1:.4f}·λ, R² = {reg["u_crane"]["r2"]:.4f}')
     c0, c1, c2 = reg['u_berth']['b']
     ax.plot(xs, c0 + c1 * xs + c2 * xs ** 2, color='C2', lw=1.2,
-            label=f'U_berth = {c0:.4f} + {c1:.4f}·λ + {c2:.4f}·λ², '
+            label=f'Uст = {c0:.4f} + {c1:.4f}·λ + {c2:.4f}·λ², '
                   f'R² = {reg["u_berth"]["r2"]:.4f}')
-    ax.set_xlabel('Arrival rate λ, ships/day')
-    ax.set_ylabel('Utilization (fraction of time)')
+    ax.set_xlabel('Інтенсивність надходження λ, кораблів/добу')
+    ax.set_ylabel('Завантаження (частка часу)')
     ax.set_ylim(0, 1)
     ax.grid(alpha=0.3)
     ax.legend(fontsize=9)
