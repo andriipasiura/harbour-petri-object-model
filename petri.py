@@ -5,7 +5,6 @@ INF = math.inf
 
 
 class PetriP:
-
     def __init__(self, name, mark=0):
         self.name = name
         self.mark = mark
@@ -16,46 +15,31 @@ class PetriP:
 
 
 class ArcIn:
-
     def __init__(self, p, k=1, inf=False):
         self.p, self.k, self.inf = p, k, inf
 
 
 class ArcOut:
-
     def __init__(self, p, k=1):
         self.p, self.k = p, k
 
 
 class PetriT:
-
-    def __init__(self, name, delay=0.0, priority=0, prob=1.0, params=None):
+    def __init__(self, name, delay=0.0, priority=0, prob=1.0):
         self.name, self.delay, self.priority, self.prob = name, delay, priority, prob
-        self.params = params or {}
         self.ins, self.outs = [], []
         self.tout = INF
-        self.values = {}
         self.on_in, self.on_out = [], []
-        self._next = None
+        self.links = []
 
-    def k(self, arc, values):
-        return values[arc.k] if isinstance(arc.k, str) else arc.k
-
-    def sample(self, rng):
-        if self._next is None:
-            self._next = {n: f(rng) for n, f in self.params.items()}
-        return self._next
-
-    def condition(self, rng):
-        values = self.sample(rng)
-        return all(a.p.mark >= self.k(a, values) for a in self.ins)
+    def condition(self):
+        return all(a.p.mark >= a.k for a in self.ins)
 
     def act_in(self, now, rng):
         assert self.tout == INF, f'{self.name}: повторний запуск активного переходу'
-        self.values, self._next = self.sample(rng), None
         for a in self.ins:
             if not a.inf:
-                a.p.mark -= self.k(a, self.values)
+                a.p.mark -= a.k
         d = self.delay(rng) if callable(self.delay) else self.delay
         self.tout = now + d
         for f in self.on_in:
@@ -63,10 +47,16 @@ class PetriT:
 
     def act_out(self, now):
         for a in self.outs:
-            a.p.mark += self.k(a, self.values)
+            a.p.mark += a.k
         self.tout = INF
+        for target, k in self.links:
+            target.rescale(now, k)
         for f in self.on_out:
             f(now)
+
+    def rescale(self, now, k):
+        if self.tout != INF:
+            self.tout = now + (self.tout - now) * k
 
 
 class PetriNet:
@@ -97,7 +87,7 @@ class PetriObjModel:
 
     def input(self):
         while True:
-            enabled = [t for t in self.trans if t.tout == INF and t.condition(self.rng)]
+            enabled = [t for t in self.trans if t.tout == INF and t.condition()]
             if not enabled:
                 return
             t = self.resolve_conflict(enabled)

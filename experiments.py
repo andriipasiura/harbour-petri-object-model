@@ -10,7 +10,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from scipy import stats
 
-from harbour import build, ShipTimes
+from harbour import Harbour
 
 RES = 'results'
 BETA = 0.95
@@ -24,9 +24,9 @@ KEYS = ['tmean', 'u_berth', 'u_crane']
 
 
 def run_window(args):
-    mean_arr, seed = args
-    model, gen, berths, queue = build(mean_arr=mean_arr, seed=seed)
-    st = ShipTimes(gen, berths)
+    mean_arr, seed, keep = (*args, False)[:3]
+    h = Harbour(mean_arr=mean_arr, seed=seed)
+    model, berths, st = h.model, h.berths, h.ships
     model.go(T_WARM)
     st.times.clear()
     for p in model.places:
@@ -34,16 +34,18 @@ def run_window(args):
     model.go(T_WARM + T_RUN)
     t = st.times
     mean = lambda name: sum(b.p[name].mean for b in berths) / T_RUN
-    return dict(mean_arr=mean_arr, seed=seed, n=len(t), tmin=min(t), tmax=max(t),
-                tmean=sum(t) / len(t), u_berth=mean('Зайнятий') / 2,
-                u_crane=1 - mean('Кран') / 2)
+    res = dict(mean_arr=mean_arr, seed=seed, n=len(t), tmin=min(t), tmax=max(t),
+               tmean=sum(t) / len(t), u_berth=mean('Зайнятий') / 2,
+               u_crane=1 - mean('Кран') / 2)
+    if keep:
+        res['times'] = list(t)
+    return res
 
 
 def trajectory(args):
-    """Cumulative estimates of Tmean and Ucrane from the start of a trial run."""
     mean_arr, seed, tend, step = args
-    model, gen, berths, queue = build(mean_arr=mean_arr, seed=seed)
-    st = ShipTimes(gen, berths)
+    h = Harbour(mean_arr=mean_arr, seed=seed)
+    model, berths, st = h.model, h.berths, h.ships
     out, t = [], 0.0
     while t < tend - 1e-9:
         t += step
@@ -161,11 +163,46 @@ def summarize(rows):
 
 def estimate():
     n = json.load(open(f'{RES}/runs.json'))['n_runs']
-    rows = series(1.25, n)
+    with Pool() as p:
+        rows = p.map(run_window, [(1.25, 1000 + r, True) for r in range(n)])
+    times = np.concatenate([r.pop('times') for r in rows])
     save_csv('runs_base.csv', rows)
     res = summarize(rows)
+    res['ship'] = histogram(times)
     json.dump(res, open(f'{RES}/estimate.json', 'w'), indent=1)
     print(json.dumps(res, indent=1))
+
+
+def histogram(x, bins=20):
+    edges = np.quantile(x, np.linspace(0, 1, bins + 1))
+    edges[0], edges[-1] = -np.inf, np.inf
+    obs = np.histogram(x, edges)[0]
+    tests = {}
+    for name, dist in [('gamma', stats.gamma), ('lognorm', stats.lognorm)]:
+        par = dist.fit(x, floc=0)
+        exp = len(x) * np.diff(dist.cdf(edges, *par))
+        chi2 = float(np.sum((obs - exp) ** 2 / exp))
+        df = bins - 1 - 2
+        tests[name] = dict(params=[float(v) for v in par], chi2=chi2, df=df,
+                           crit=float(stats.chi2.ppf(BETA, df)))
+    res = dict(n=int(len(x)), mean=float(x.mean()), std=float(x.std(ddof=1)),
+               cv=float(x.std(ddof=1) / x.mean()), skew=float(stats.skew(x)),
+               median=float(np.median(x)), q95=float(np.quantile(x, 0.95)),
+               share_above_bs=float(np.mean(x > 0.75)), tests=tests)
+    fig, ax = plt.subplots(figsize=(8, 5))
+    h = 0.1
+    ax.hist(x, bins=np.arange(0.25, x.max() + h, h), color='C0', edgecolor='white',
+            label=f'Моделювання, {len(x)} кораблів')
+    ax.axvline(x.mean(), color='C3', ls='--',
+               label=f'Середнє {x.mean():.3f}, СКВ {x.std(ddof=1):.3f}')
+    ax.set_xlim(0, np.quantile(x, 0.999))
+    ax.set_xlabel('Час обслуговування корабля в гавані, діб')
+    ax.set_ylabel('Частота, кораблів')
+    ax.grid(alpha=0.3)
+    ax.legend()
+    fig.tight_layout()
+    fig.savefig(f'{RES}/fig4_2_hist.png', dpi=200)
+    return res
 
 
 def fit(x, y, cols):
@@ -224,7 +261,7 @@ def regress():
     ax.grid(alpha=0.3)
     ax.legend()
     fig.tight_layout()
-    fig.savefig(f'{RES}/fig4_2_tmean.png', dpi=200)
+    fig.savefig(f'{RES}/fig4_3_tmean.png', dpi=200)
 
     fig, ax = plt.subplots(figsize=(8, 5))
     ax.errorbar(lam, [r['u_crane'] for r in table], yerr=[r['u_crane_h'] for r in table],
@@ -244,7 +281,7 @@ def regress():
     ax.grid(alpha=0.3)
     ax.legend(fontsize=9)
     fig.tight_layout()
-    fig.savefig(f'{RES}/fig4_3_util.png', dpi=200)
+    fig.savefig(f'{RES}/fig4_4_util.png', dpi=200)
 
 
 if __name__ == '__main__':

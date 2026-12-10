@@ -1,0 +1,44 @@
+{'mean_arr': 0.6, 'lam': 1.6667, 'ships': 3342.2438, 'tmean': np.float64(2.0832), 'tmean_h': np.float64(0.0448), 'tmax': np.float64(9.7198), 'tmax_h': np.float64(0.3414), 'u_berth': np.float64(0.7616), 'u_berth_h': np.float64(0.0033), 'u_crane': np.float64(0.8359), 'u_crane_h': np.float64(0.0024)}
+{'mean_arr': 0.7, 'lam': 1.4286, 'ships': 2866.5687, 'tmean': np.float64(1.3511), 'tmean_h': np.float64(0.0125), 'tmax': np.float64(6.3079), 'tmax_h': np.float64(0.1861), 'u_berth': np.float64(0.6096), 'u_berth_h': np.float64(0.0029), 'u_crane': np.float64(0.7175), 'u_crane_h': np.float64(0.0023)}
+{'mean_arr': 0.8, 'lam': 1.25, 'ships': 2503.7375, 'tmean': np.float64(1.0929), 'tmean_h': np.float64(0.007), 'tmax': np.float64(5.0006), 'tmax_h': np.float64(0.1232), 'u_berth': np.float64(0.5031), 'u_berth_h': np.float64(0.0022), 'u_crane': np.float64(0.6262), 'u_crane_h': np.float64(0.0019)}
+{'mean_arr': 1.0, 'lam': 1.0, 'ships': 1998.9688, 'tmean': np.float64(0.8806), 'tmean_h': np.float64(0.0041), 'tmax': np.float64(3.8212), 'tmax_h': np.float64(0.0973), 'u_berth': np.float64(0.3704), 'u_berth_h': np.float64(0.0018), 'u_crane': np.float64(0.5001), 'u_crane_h': np.float64(0.0017)}
+{'mean_arr': 1.25, 'lam': 0.8, 'ships': 1598.7938, 'tmean': np.float64(0.7682), 'tmean_h': np.float64(0.0032), 'tmax': np.float64(3.1223), 'tmax_h': np.float64(0.0669), 'u_berth': np.float64(0.2765), 'u_berth_h': np.float64(0.0015), 'u_crane': np.float64(0.3998), 'u_crane_h': np.float64(0.0016)}
+{'mean_arr': 1.5, 'lam': 0.6667, 'ships': 1336.8375, 'tmean': np.float64(0.709), 'tmean_h': np.float64(0.0027), 'tmax': np.float64(2.7511), 'tmax_h': np.float64(0.0666), 'u_berth': np.float64(0.2207), 'u_berth_h': np.float64(0.0013), 'u_crane': np.float64(0.3343), 'u_crane_h': np.float64(0.0016)}
+{'mean_arr': 2.0, 'lam': 0.5, 'ships': 1002.0688, 'tmean': np.float64(0.6477), 'tmean_h': np.float64(0.0024), 'tmax': np.float64(2.3708), 'tmax_h': np.float64(0.0514), 'u_berth': np.float64(0.1558), 'u_berth_h': np.float64(0.001), 'u_crane': np.float64(0.2508), 'u_crane_h': np.float64(0.0013)}
+{'mean_arr': 2.5, 'lam': 0.4, 'ships': 801.0562, 'tmean': np.float64(0.613), 'tmean_h': np.float64(0.0023), 'tmax': np.float64(2.108), 'tmax_h': np.float64(0.0536), 'u_berth': np.float64(0.1196), 'u_berth_h': np.float64(0.0008), 'u_crane': np.float64(0.2005), 'u_crane_h': np.float64(0.0011)}
+{
+ "u_crane": {
+  "b": [
+   -0.0006759435679534392,
+   0.5018836753381963
+  ],
+  "r2": 0.9999869825353002,
+  "max_dev": 0.002623122099238521
+ },
+ "u_berth": {
+  "b": [
+   0.0063416524687043545,
+   0.23155309053724915,
+   0.13304816160939315
+  ],
+  "r2": 0.9999921604901788,
+  "max_dev": 0.00524346851890783
+ },
+ "tmean_poly2": {
+  "b": [
+   1.0174316138552697,
+   -1.3035587697690298,
+   1.1333616052367819
+  ],
+  "r2": 0.9772485765637816,
+  "max_dev": 0.10491642167198997
+ },
+ "tmean": {
+  "b": [
+   0.2501762507305543,
+   0.30850124374637694
+  ],
+  "r2": 0.9987895988347151,
+  "max_dev": 0.037149402585203044
+ }
+}
