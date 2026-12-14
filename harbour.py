@@ -1,5 +1,5 @@
 from collections import deque
-from petri import PetriP, PetriT, ArcIn, ArcOut, PetriNet, PetriObjModel
+from petri import PetriP, PetriT, ArcIn, ArcOut, PetriNet, PetriSim, PetriObjModel
 
 
 class ShipTimes:
@@ -24,7 +24,8 @@ class Harbour:
         self.berths = (self.berth(1, a, b), self.berth(2, a, b))
         self.link(self.berths[0], self.berths[1], speedup)
         self.link(self.berths[1], self.berths[0], speedup)
-        self.model = PetriObjModel([self.gen, *self.berths], seed=seed, protocol=protocol)
+        self.objs = [PetriSim(self.gen, priority=0)] + [PetriSim(b, priority=1) for b in self.berths]
+        self.model = PetriObjModel(self.objs, seed=seed, protocol=protocol)
         self.ships = ShipTimes(self.gen, self.berths)
 
     def generator(self, mean_arr):

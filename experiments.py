@@ -141,6 +141,17 @@ def pilot():
                           n_req=required_runs(s, eps, N_PILOT))
         out[str(mean_arr)] = res
     n = max(v['n_req'] for r in out.values() for v in r.values())
+    out['n_pilot'] = n
+    out['refine'] = []
+    while True:
+        rows = series(0.6, n)
+        m, s, h = ci([r['tmean'] for r in rows])
+        req = required_runs(s, DELTA * m, n)
+        out['refine'].append(dict(n=n, mean=m, s=s, half=h, n_req=req))
+        print(out['refine'][-1], flush=True)
+        if req <= n:
+            break
+        n = req
     out['n_runs'] = n
     json.dump(out, open(f'{RES}/runs.json', 'w'), indent=1)
     print(json.dumps(out, indent=1))
