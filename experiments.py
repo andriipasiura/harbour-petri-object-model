@@ -21,11 +21,13 @@ BAND = 0.05
 N_PILOT = 10
 LEVELS = [0.6, 0.7, 0.8, 1.0, 1.25, 1.5, 2.0, 2.5]
 KEYS = ['tmean', 'u_berth', 'u_crane']
+PROD = 1.25
+IMPROVE_LEVELS = [0.8, 0.7, 0.6]
 
 
 def run_window(args):
-    mean_arr, seed, keep = (*args, False)[:3]
-    h = Harbour(mean_arr=mean_arr, seed=seed)
+    mean_arr, seed, keep, prod = (*args, False, 1.0)[:4]
+    h = Harbour(mean_arr=mean_arr, seed=seed, a=0.5 / prod, b=1.5 / prod)
     model, berths, st = h.model, h.berths, h.ships
     model.go(T_WARM)
     st.times.clear()
@@ -175,7 +177,7 @@ def summarize(rows):
 def estimate():
     n = json.load(open(f'{RES}/runs.json'))['n_runs']
     with Pool() as p:
-        rows = p.map(run_window, [(1.25, 1000 + r, True) for r in range(n)])
+        rows = p.map(run_window, [(1.25, 1000 + r, True, 1.0) for r in range(n)])
     times = np.concatenate([r.pop('times') for r in rows])
     save_csv('runs_base.csv', rows)
     res = summarize(rows)
@@ -295,6 +297,22 @@ def regress():
     fig.savefig(f'{RES}/fig4_4_util.png', dpi=200)
 
 
+def improve():
+    n = json.load(open(f'{RES}/runs.json'))['n_runs']
+    table = []
+    for mean_arr in IMPROVE_LEVELS:
+        for prod in (1.0, PROD):
+            with Pool() as p:
+                s = summarize(p.map(run_window, [(mean_arr, 1000 + r, False, prod) for r in range(n)]))
+            w_st = 2 * s['u_berth']['mean'] * mean_arr
+            w_q = s['tmean']['mean'] - w_st
+            table.append(dict(mean_arr=mean_arr, prod=prod, tmean=s['tmean']['mean'],
+                              tmean_h=s['tmean']['half'], u_berth=s['u_berth']['mean'],
+                              u_crane=s['u_crane']['mean'], w_st=w_st, w_q=w_q, k_q=w_q / w_st))
+            print({k: round(float(v), 4) for k, v in table[-1].items()}, flush=True)
+    save_csv('improve.csv', table)
+
+
 if __name__ == '__main__':
     {'warmup': warmup, 'runs': pilot, 'estimate': estimate, 'factor': factor,
-     'regress': regress}[sys.argv[1]]()
+     'regress': regress, 'improve': improve}[sys.argv[1]]()

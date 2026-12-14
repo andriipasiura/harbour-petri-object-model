@@ -1,0 +1,6 @@
+{'mean_arr': 0.8, 'prod': 1.0, 'tmean': 1.0897, 'tmean_h': 0.0095, 'u_berth': 0.5016, 'u_crane': 0.6246, 'w_st': 0.8025, 'w_q': 0.2871, 'k_q': 0.3578}
+{'mean_arr': 0.8, 'prod': 1.25, 'tmean': 0.7053, 'tmean_h': 0.0036, 'u_berth': 0.3702, 'u_crane': 0.5002, 'w_st': 0.5924, 'w_q': 0.1129, 'k_q': 0.1906}
+{'mean_arr': 0.7, 'prod': 1.0, 'tmean': 1.3244, 'tmean_h': 0.0136, 'u_berth': 0.6044, 'u_crane': 0.7131, 'w_st': 0.8461, 'w_q': 0.4783, 'k_q': 0.5652}
+{'mean_arr': 0.7, 'prod': 1.25, 'tmean': 0.7908, 'tmean_h': 0.0048, 'u_berth': 0.4445, 'u_crane': 0.5724, 'w_st': 0.6223, 'w_q': 0.1686, 'k_q': 0.2709}
+{'mean_arr': 0.6, 'prod': 1.0, 'tmean': 2.0016, 'tmean_h': 0.0398, 'u_berth': 0.7552, 'u_crane': 0.8318, 'w_st': 0.9062, 'w_q': 1.0954, 'k_q': 1.2088}
+{'mean_arr': 0.6, 'prod': 1.25, 'tmean': 0.9523, 'tmean_h': 0.0088, 'u_berth': 0.5484, 'u_crane': 0.6656, 'w_st': 0.658, 'w_q': 0.2942, 'k_q': 0.4471}
